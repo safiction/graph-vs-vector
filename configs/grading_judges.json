@@ -13,8 +13,8 @@
     },
 
     "second_judge": {
-      "model": "mistral-nemo:12b",
-      "model_identity": "Ollama ID e7e06d107c6c; tag mistral-nemo:12b; 7.1 GB; quantization not shown by ollama list",
+      "model": "gemma4:12b",
+      "model_identity": "Ollama ID  6114515d63c1; tag gemma4:12b; 8 GB; quantization not shown by ollama list",
       "options": {"temperature": 0, "seed": 42, "num_ctx": 8192}
     }
   }

@@ -223,9 +223,10 @@ def run(args):
         by_type = report.get("by_type", {})
         failures = [kind for kind in types_in_input if kind not in by_type or by_type[kind].get("kappa") is None
                     or by_type[kind]["kappa"] < threshold or not by_type[kind].get("eligible_for_automation", False)]
-        if failures:
+        if failures and not args.exploratory:
             raise ValueError("Calibration gate failed or missing by type: " + ", ".join(failures) +
-                             ". Obtain representative human labels and recalibrate, or grade those types manually.")
+                             ". Obtain representative human labels and recalibrate, or grade those types manually. "
+                             "Use --exploratory only if you will report the labels as uncalibrated judge output.")
     model_identity = profile_config.get("model_identity", model)
     prompt_sha = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
     config_sha = hashlib.sha256(config_path.read_bytes()).hexdigest()
@@ -235,6 +236,11 @@ def run(args):
             raise ValueError("Calibration report belongs to a different judge profile/model")
         if report.get("judge_prompt_sha256") != prompt_sha or report.get("judge_profile_config_sha256") != profile_sha:
             raise ValueError("Judge prompt or profile settings changed since calibration; recalibrate this profile")
+        calibration_sha = hashlib.sha256(Path(args.calibration_report).read_bytes()).hexdigest()
+        grading_stage = "exploratory_uncalibrated" if failures else "calibrated"
+    else:
+        calibration_sha = None
+        grading_stage = "calibration"
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     completed = {}
@@ -249,6 +255,9 @@ def run(args):
                     or item.get("judge_prompt_sha256") != prompt_sha \
                     or item.get("judge_profile_config_sha256") != profile_sha:
                 raise ValueError("Existing output was produced with different judge settings")
+            if item.get("grading_stage", "calibration") != grading_stage or \
+                    (args.stage == "full" and item.get("calibration_report_sha256") != calibration_sha):
+                raise ValueError("Existing output uses a different stage or calibration report")
             completed[key] = item
         source_map = {(r["anonymous_answer_id"], r["fact_id"]): r for r in rows}
         for key, item in completed.items():
@@ -273,6 +282,10 @@ def run(args):
                           judge_prompt_sha256=prompt_sha, judge_config_sha256=config_sha,
                           judge_profile_config_sha256=profile_sha,
                           judged_at_utc=datetime.now(timezone.utc).isoformat())
+            if args.stage == "full":
+                result["grading_stage"] = grading_stage
+                result["uncalibrated_types"] = failures
+                result["calibration_report_sha256"] = calibration_sha
             # Keep the review-form label/notes fields so existing scorer tooling can consume this JSONL.
             result["label"] = label
             result["notes"] = rationale
@@ -339,7 +352,14 @@ def calibrate(args):
         pair = (judged, human)
         pairs_by_type[kind].append(pair)
         all_pairs.append(pair)
-    config, _, _, _, _, _, _ = load_config(Path(args.config).resolve(), args.profile)
+    config, profile_config, _, model, _, prompt, _ = load_config(Path(args.config).resolve(), args.profile)
+    current_prompt_sha = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+    current_profile_sha = hashlib.sha256(json.dumps(profile_config, sort_keys=True).encode("utf-8")).hexdigest()
+    if judge_rows[0].get("judge_profile") != args.profile or judge_rows[0].get("judge_model") != model:
+        raise ValueError("Calibration judge output belongs to a different profile/model")
+    if judge_rows[0].get("judge_prompt_sha256") != current_prompt_sha \
+            or judge_rows[0].get("judge_profile_config_sha256") != current_profile_sha:
+        raise ValueError("Profile settings or prompt changed after judge run; rerun --stage calibration with a new output path")
     policy = config.get("calibration", {})
     threshold = float(policy.get("minimum_kappa", 0.6))
     required_types = policy.get("required_types", ["single-fact", "multi-hop", "corpus-global", "fuzzy"])
@@ -383,6 +403,76 @@ def calibrate(args):
     print(f"Saved calibration report to {args.output}")
 
 
+def summarize(args):
+    key_rows = read_rows(Path(args.answer_key))
+    label_rows = read_rows(Path(args.labels))
+    key_by_id = {r["anonymous_answer_id"]: r for r in key_rows}
+    if len(key_by_id) != len(key_rows):
+        raise ValueError("Answer key contains duplicate anonymous answer IDs")
+    labels_by_answer = defaultdict(list)
+    for row in label_rows:
+        aid = row.get("anonymous_answer_id")
+        if aid not in key_by_id:
+            raise ValueError(f"Judge output answer ID absent from answer key: {aid}")
+        label = row.get("judge_label", row.get("label"))
+        if not (type(label) is int and label in (0, 1) or label == "needs_review"):
+            raise ValueError(f"Invalid/missing judge label for {aid}/{row.get('fact_id')}")
+        labels_by_answer[aid].append(label)
+    if set(labels_by_answer) != set(key_by_id):
+        missing = sorted(set(key_by_id) - set(labels_by_answer))
+        extra = sorted(set(labels_by_answer) - set(key_by_id))
+        raise ValueError(f"Judge output does not cover answer key; missing={missing[:10]}, extra={extra[:10]}")
+    metadata = {(r.get("judge_profile"), r.get("judge_model"), r.get("grading_stage")) for r in label_rows}
+    if len(metadata) != 1:
+        raise ValueError("Judge output mixes profiles, models, or grading stages")
+    profile, model, stage = next(iter(metadata))
+    uncalibrated_types = sorted({kind for r in label_rows for kind in r.get("uncalibrated_types", [])})
+    calibration_hashes = sorted({r.get("calibration_report_sha256") for r in label_rows if r.get("calibration_report_sha256")})
+    groups = defaultdict(list)
+    answer_scores = []
+    for aid, meta in key_by_id.items():
+        labels = labels_by_answer[aid]
+        if not labels:
+            raise ValueError(f"No fact labels for {aid}")
+        if len(labels) != len(set((r.get("fact_id") for r in label_rows if r.get("anonymous_answer_id") == aid))):
+            raise ValueError(f"Duplicate fact labels for {aid}")
+        binary = [v for v in labels if type(v) is int]
+        unresolved = len(labels) - len(binary)
+        score = sum(binary) / len(binary) if binary and unresolved == 0 else None
+        answer_scores.append({"anonymous_answer_id": aid, "question_id": meta.get("question_id"),
+                              "retriever": meta["retriever"], "project_type": meta["project_type"],
+                              "fact_rows": len(labels), "binary_facts": len(binary),
+                              "needs_review_facts": unresolved, "judge_fact_fraction": score,
+                              "fully_correct": (score == 1.0) if score is not None else None})
+        groups[(meta["retriever"], meta["project_type"])].append((labels, score))
+    by_retriever_type = []
+    for (retriever, project_type), answers in sorted(groups.items()):
+        binary = [v for labels, _ in answers for v in labels if type(v) is int]
+        resolved = [score for _, score in answers if score is not None]
+        by_retriever_type.append({
+            "retriever": retriever, "project_type": project_type,
+            "answer_attempts": len(answers), "resolved_answers": len(resolved),
+            "answers_with_needs_review": len(answers) - len(resolved),
+            "fact_rows": sum(len(labels) for labels, _ in answers),
+            "binary_fact_rows": len(binary),
+            "needs_review_fact_rows": sum(sum(1 for v in labels if v == "needs_review") for labels, _ in answers),
+            "micro_fact_fraction": sum(binary) / len(binary) if binary else None,
+            "mean_resolved_answer_fact_fraction": sum(resolved) / len(resolved) if resolved else None,
+            "fully_correct_fraction_of_resolved_answers": sum(s == 1.0 for s in resolved) / len(resolved) if resolved else None
+        })
+    report = {"scope": "judge-scored answer facts; not human-adjudicated correctness",
+              "interpretation": "exploratory only; these are model labels, not validated system correctness",
+              "judge_profile": profile, "judge_model": model, "grading_stage": stage,
+              "uncalibrated_types": uncalibrated_types,
+              "calibration_report_sha256": calibration_hashes,
+              "answer_attempts": len(answer_scores), "fact_rows": len(label_rows),
+              "by_retriever_and_type": by_retriever_type, "per_answer": answer_scores}
+    write_json(Path(args.output), report)
+    print(json.dumps({"grading_stage": stage, "answer_attempts": len(answer_scores),
+                      "by_retriever_and_type": by_retriever_type}, indent=2))
+    print(f"Saved judge-score summary to {args.output}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -400,6 +490,8 @@ def main():
     run_parser.add_argument("--output", required=True)
     run_parser.add_argument("--timeout", type=int, default=180)
     run_parser.add_argument("--resume", action="store_true", help="Resume a partial output after verifying its IDs and model/prompt settings")
+    run_parser.add_argument("--exploratory", action="store_true",
+                            help="Allow full-set labeling below/missing calibration thresholds; outputs are marked exploratory_uncalibrated")
     run_parser.set_defaults(func=run)
     cal_parser = commands.add_parser("calibrate", help="Compare judge labels with the adjudicated development labels")
     cal_parser.add_argument("--judge-output", required=True)
@@ -411,6 +503,11 @@ def main():
     cal_parser.add_argument("--config", type=Path, default=ROOT / "configs/grading_judges.json")
     cal_parser.add_argument("--output", required=True)
     cal_parser.set_defaults(func=calibrate)
+    sum_parser = commands.add_parser("summarize", help="Summarize judge labels by retriever and question type")
+    sum_parser.add_argument("--labels", required=True)
+    sum_parser.add_argument("--answer-key", required=True, help="Coordinator-only key; never sent to judge")
+    sum_parser.add_argument("--output", required=True)
+    sum_parser.set_defaults(func=summarize)
     args = parser.parse_args()
     try:
         if args.command == "run" and args.stage == "full" and not args.input:

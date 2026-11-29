@@ -12,6 +12,7 @@ Edit `configs/grading_judges.json`:
 - The `first_judge` profile is the only required profile. A second reviewer can grade manually and needs no model profile. If another reviewer chooses a model, add a profile with their own Ollama model tag and settings; there is no required model name. Calibrate every model profile independently.
 - Profiles may point to different Ollama-compatible endpoints; this script currently speaks the Ollama `/api/chat` protocol, so a non-Ollama provider needs an adapter before it can be used.
 - The prompt is `docs/judge_prompt.md`; preserve it during calibration and grading. A model or prompt change invalidates the prior calibration for that profile.
+- Freeze each profile's `model`, `model_identity`, and `options` before running calibration. The calibration command checks these values and the prompt against the judge JSONL; if they changed, rerun judging into a new directory. `--resume` applies only to `run`, never to `calibrate`.
 
 Install/start Ollama and ensure the configured model is available. The script uses Python's standard library and the Ollama HTTP API; no Python Ollama package is needed.
 
@@ -52,7 +53,41 @@ python scripts/grade_answers.py run --stage full --profile first_judge `
   --output data/evaluation/grading/preliminary_first_judge_20261129/reviewer_1.jsonl
 ```
 
-The `--answer-key` is for Safina/coordinator use only. The script reads it locally to determine which types are present and enforce the per-type gate; it does not pass the key or retriever labels to Ollama or copy retriever identity into the judge output. Keep that key private. The full-stage command stops if any type present in the blinded batch is missing from the calibration report, has undefined kappa, or is below 0.6. Until corpus-global calibration exists, this command should stop on the 160-answer preliminary form. Grade unsupported types manually under the frozen rubric or obtain suitable development calibration first.
+The `--answer-key` is for Safina/coordinator use only. The script reads it locally to determine which types are present and enforce the per-type gate; it does not pass the key or retriever labels to Ollama or copy retriever identity into the judge output. Keep that key private. By default the full-stage command stops if any type in the blinded batch is missing from the calibration report, has undefined kappa, or is below 0.6.
+
+### Exploratory full-set run
+
+If the team wants preliminary judge-only numbers despite failed calibration, `--exploratory` allows the run and tags every row `exploratory_uncalibrated`. Use this only for clearly labeled exploratory results, not as validated correctness. Current Qwen calibration fails multi-hop (kappa 0.104) and has no corpus-global examples; those two types are not calibrated. Example commands for all 160 preliminary attempts and 24 graph-development attempts:
+
+```powershell
+python scripts/grade_answers.py run --stage full --exploratory --profile first_judge `
+  --input data/packages/paired_graph_rtx5080_20261127/grading/preliminary/reviewer_1.jsonl `
+  --answer-key data/packages/paired_graph_rtx5080_20261127/grading/preliminary/private_answer_key.jsonl `
+  --calibration-report data/evaluation/grading/calibration_first_judge_revised_reviewers_20261129/calibration.json `
+  --output data/evaluation/grading/full_first_judge_20261129/preliminary.jsonl
+
+python scripts/grade_answers.py run --stage full --exploratory --profile first_judge `
+  --input data/packages/paired_graph_rtx5080_20261127/grading/graph_development/reviewer_1.jsonl `
+  --answer-key data/packages/paired_graph_rtx5080_20261127/grading/graph_development/private_answer_key.jsonl `
+  --calibration-report data/evaluation/grading/calibration_first_judge_revised_reviewers_20261129/calibration.json `
+  --output data/evaluation/grading/full_first_judge_20261129/graph_development.jsonl
+```
+
+Generate exploratory summaries by retriever and question type (the private key remains local to the coordinator):
+
+```powershell
+python scripts/grade_answers.py summarize `
+  --labels data/evaluation/grading/full_first_judge_20261129/preliminary.jsonl `
+  --answer-key data/packages/paired_graph_rtx5080_20261127/grading/preliminary/private_answer_key.jsonl `
+  --output data/evaluation/grading/full_first_judge_20261129/preliminary_summary.json
+
+python scripts/grade_answers.py summarize `
+  --labels data/evaluation/grading/full_first_judge_20261129/graph_development.jsonl `
+  --answer-key data/packages/paired_graph_rtx5080_20261127/grading/graph_development/private_answer_key.jsonl `
+  --output data/evaluation/grading/full_first_judge_20261129/graph_development_summary.json
+```
+
+The summaries distinguish micro fact fraction, mean resolved-answer fact fraction, fully-correct fraction, and `needs_review`. They are judge-scored estimates only. Do not combine preliminary and development scores as one evaluation result.
 
 Run the 24 graph development answers through the same gate. Do **not** regrade the existing 24 baseline development answers: they are the human calibration reference. Do not overwrite the blank handoff forms; judge output is saved separately.
 
@@ -60,7 +95,7 @@ Run the 24 graph development answers through the same gate. Do **not** regrade t
 
 - Keep judge labels (`label`/`judge_label`) and rationale (`notes`/`judge_rationale`) separate from human review forms. Do not present an LLM profile as a human reviewer.
 - Resolve every `needs_review` label and any disagreements using human review; preserve original judge and human outputs.
-- The script output remains compatible with `scripts/preliminary_grading.py score --judge ...` for reporting judge-human agreement alongside two human reviewers. Its calibration report is the gate for model use; it is not a correctness report for the benchmark.
+- Judge JSONL is compatible with `scripts/preliminary_grading.py score --judge ...` for agreement analysis alongside human reviewers. The `summarize` command reports exploratory judge scores; neither output replaces human adjudication where calibration fails.
 - For final answer correctness, calculate satisfied facts / total gold facts only after all required labels are resolved. Apply `docs/failure_policy.md` to failed, N/A, and unresolved cases.
 - Record profile, model digest/quantization, config hash, prompt hash, date, calibration report, and any manual overrides in `docs/grading_report.md`. Do not silently bypass the full-stage gate.
 

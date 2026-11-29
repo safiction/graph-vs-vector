@@ -9,7 +9,7 @@ Only the `first_judge` profile is required. A second reviewer may grade manually
 | Profile | Current model | Identity / status |
 | --- | --- | --- |
 | `first_judge` | `qwen2.5:7b` | Ollama ID `845dbda0ea48`; 4.7 GB.|
-| `second_judge` | `mistral-nemo:12b` | Ollama ID `e7e06d107c6c`; 7.1 GB. |
+| `second_judge` | `gemma4:12b` | Ollama ID ` 6114515d63c1`; 8 GB. |
 
 
 ## Calibration protocol
