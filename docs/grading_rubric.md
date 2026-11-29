@@ -12,6 +12,14 @@ Some benchmark facts are constraints, such as “must not claim X”. Treat a pr
 
 For a successfully generated answer with resolved labels, **correctness = satisfied facts / total gold facts**. **Fully correct** means all gold facts are satisfied. An abstention that omits required facts earns zero for those facts; a failed generation is a failure, not a successful answer with an invented score. Report failed attempts separately and define the treatment of failures in any aggregate before comparison. Questions without usable facts or unresolved labels are N/A pending review.
 
-## Independent review and calibration
+## Human review and LLM judge calibration
 
-Blind reviewers to the retriever identity and independently label the same sample: the plan specifies 40 answer attempts, ten per project type, by two human graders. Save question and anonymous answer IDs, the fact labels, reviewer, and notes. Resolve disagreements after independent grading, preserving both original labels. Compare the local judge with human grading and report human–human and judge–human Cohen's kappa, stating the unit of comparison and handling of N/A labels. The proposal calls for manual grading of types with kappa below 0.6; apply that rule after agreeing how the fact labels are aggregated for the per-type comparison. Freeze the judge and rubric before comparison runs.
+Keep retriever identities blinded from reviewers. The project plan calls for two independent human graders on a balanced 40-answer set (ten answers per question type). Preserve reviewer labels and notes, and adjudicate disagreements before scoring.
+
+An LLM may provide a first-pass label for each fact. Before using it on evaluation answers, compare its fact labels with the existing adjudicated human labels for the 24 baseline development answer attempts (68 facts). Report Cohen's kappa on binary fact labels, the number of included facts, and the number of `needs_review` labels excluded, both overall and for each question type represented. Kappa below 0.6 means that type requires manual grading under the project proposal. Kappa at or above 0.6 is necessary for considering automation for that type, but is not by itself evidence that a small calibration set is representative or that no human oversight is needed.
+
+The existing development calibration includes single-fact, multi-hop, and fuzzy examples, but no corpus-global examples. Therefore it cannot authorize automated corpus-global grading. Obtain human labels on representative corpus-global development examples and recalibrate, or grade that type manually. The full evaluation must not be graded automatically for any type whose calibration is missing, undefined, or below threshold.
+
+Use the fixed prompt in `docs/judge_prompt.md` and record each model/version, digest or quantization, endpoint, decoding settings, prompt hash, run date, and calibration output in `docs/grading_report.md`. Different reviewers may use different judge models by configuring separate profiles in `configs/grading_judges.json`; calibrate every profile independently. Preserve judge labels separately from human labels. `needs_review` labels and disagreements require human resolution before final correctness scores are computed.
+
+See `docs/failure_policy.md` for failed-attempt, N/A, and aggregate handling.
