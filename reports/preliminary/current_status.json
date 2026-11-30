@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-28",
+  "as_of": "2026-11-30",
   "reviewed_main": "ef26d5e",
   "baseline_package_verified_files": 264,
   "baseline_answer_counts": {
@@ -31,7 +31,8 @@
     "agreement": 0.9411764705882353,
     "kappa": 0.8798586572438162
   },
-  "judge_calibration_complete": false,
+  "judge_calibration_complete": true,
+  "judge_calibration_note": "Qwen 7B and Gemma 12B were calibrated on 68 human-adjudicated development facts. Fuzzy and single-fact met the 0.6 threshold for both; multi-hop did not, and corpus-global has no development calibration rows.",
   "grading_record": "reports/preliminary/development_grading.json",
   "team_decisions": "reports/preliminary/team_decisions.json",
   "graph_generation_complete": true,
@@ -41,8 +42,14 @@
   "graph_output_cap_hits": 6,
   "graph_delivery_status": "reports/graph/paired_execution_status.json",
   "graph_grading_handoff_answers": 184,
-  "graph_grading_handoff_labels_filled": 0,
-  "preliminary_correctness_complete": false,
+  "graph_grading_handoff_labels_filled": 24,
+  "preliminary_correctness_complete": true,
+  "correctness_label_basis": "Team-selected Gemma 12B automated adjudication. The Gemma run provides binary labels for all 1,296 preliminary and 68 graph-development facts, takes priority over Qwen 7B on 577 preliminary and 21 graph-development disagreements, and resolves seven Qwen needs_review rows. These are automated, not human-adjudicated, correctness labels.",
+  "adjudication_receipt": "reports/preliminary/gemma_priority_adjudication.json",
+  "preliminary_graded_answers": 160,
+  "preliminary_graded_fact_rows": 1296,
+  "graph_development_graded_fact_rows": 68,
+  "unresolved_automated_grading_facts": 0,
   "core_200_run": "not_started_pending_team_readiness",
   "final_baseline_config": "configs/baseline_final_200.json",
   "final_baseline_instructions": "docs/FINAL_BASELINES.md",

@@ -94,7 +94,7 @@ Run the 24 graph development answers through the same gate. Do **not** regrade t
 ## 4. Review, adjudicate, and score
 
 - Keep judge labels (`label`/`judge_label`) and rationale (`notes`/`judge_rationale`) separate from human review forms. Do not present an LLM profile as a human reviewer.
-- Resolve every `needs_review` label and any disagreements using human review; preserve original judge and human outputs.
+- Default protocol: resolve every `needs_review` label and any disagreements using human review; preserve original judge and human outputs. For this fixed paired-preliminary handoff, the team recorded a narrower exception in `docs/grading_report.md`: Gemma 12B (`second_judge`) is the final **automated** adjudicator, including the seven Qwen `needs_review` labels.
 - Judge JSONL is compatible with `scripts/preliminary_grading.py score --judge ...` for agreement analysis alongside human reviewers. The `summarize` command reports exploratory judge scores; neither output replaces human adjudication where calibration fails.
 - For final answer correctness, calculate satisfied facts / total gold facts only after all required labels are resolved. Apply `docs/failure_policy.md` to failed, N/A, and unresolved cases.
 - Record profile, model digest/quantization, config hash, prompt hash, date, calibration report, and any manual overrides in `docs/grading_report.md`. Do not silently bypass the full-stage gate.

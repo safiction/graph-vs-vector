@@ -14,6 +14,7 @@ This policy is for the paired preliminary evaluation. Record team agreement befo
 - Use correctness N/A only when there are no usable gold facts or the reference itself cannot be judged. Record the reason and resolve questionable references consistently across systems before aggregation.
 - Keep `needs_review`, unanswered, ungraded, and failed distinct. Blank labels are not zeros. A fact or answer with unresolved labels is excluded from final correctness until adjudicated and its unresolved count is reported.
 - A successful abstention is graded against required facts; omitted required facts receive 0 under the rubric. It is not a generation failure.
+- An answer that reaches the fixed output cap is still a successful generated attempt. Preserve its cap flag and grade its saved text normally; missing required facts receive 0. Do not mark it N/A or selectively rerun it solely because it was capped. Report capped-answer counts separately by retriever and split.
 
 ## Aggregation
 
