@@ -1,0 +1,21 @@
+{
+  "endpoint": "http://localhost:11434",
+  "prompt_file": "../docs/judge_prompt.md",
+  "calibration": {
+    "minimum_kappa": 0.6,
+    "required_types": ["single-fact", "multi-hop", "corpus-global", "fuzzy"]
+  },
+  "profiles": {
+    "first_judge": {
+      "model": "qwen2.5:7b",
+      "model_identity": "Ollama ID 845dbda0ea48; tag qwen2.5:7b; 4.7 GB; quantization not shown by ollama list",
+      "options": {"temperature": 0, "seed": 42, "num_ctx": 8192}
+    },
+
+    "second_judge": {
+      "model": "gemma4:12b",
+      "model_identity": "Ollama ID  6114515d63c1; tag gemma4:12b; 8 GB; quantization not shown by ollama list",
+      "options": {"temperature": 0, "seed": 42, "num_ctx": 8192}
+    }
+  }
+}
