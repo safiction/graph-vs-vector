@@ -46,3 +46,6 @@ Private execution/review/audit packages only. No upstream text publication, push
 
 ### Permission amendment — user follow-up during execution
 The user subsequently requested a push **after completion**. This authorizes pushing the integration branch's code and aggregate report after final checks, without force; it does not authorize publishing the private corpus, raw licensed texts, coordinator maps or credentials. The evaluation design, judge protocols, IDs and generation settings are unchanged.
+
+### Rehearsal waiver
+On 2026-12-01, after the final Spec review identified the outstanding T13 rehearsal criterion, the user explicitly selected: “Да, завершить и сделать push без репетиции”. This waives only the actual eight-minute oral rehearsal. The calculated defense script remains a deliverable, not evidence of a performed rehearsal. This changes no experimental inputs, labels, metrics, human-validation claims or private-data publication restrictions.

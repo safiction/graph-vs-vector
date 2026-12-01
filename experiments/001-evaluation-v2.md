@@ -129,3 +129,7 @@
 - Lead independently imported all3sealed private ZIPs using trustedexternalreceipts; exact member checks and fresh importedPython3.12-S analysis MATCH plus all4tablefiles byteMATCH. Source/analysis signatures unchanged; no inference/judge calls inreplay.
 - Published six-page report copied byte-for-byte from frozenQA candidate, reopened withpypdf/PyMuPDF, alltextboxesinsidepages andall6rasterpages inspected. Report/source/metrics remain exploratory;9semanticambiguities preserved.
 - Next: final independent artifact-delta Standards/Spec review; onlythen permitted push.
+
+## 2026-12-01 — final review and explicit rehearsal waiver
+- Final artifact Standards: no findings. Final artifact Spec: numbers/provenance verified, one Important outstanding T13 actual rehearsal criterion. The user explicitly selected “Да, завершить и сделать push без репетиции”; this closes that requirement by waiver, not by claiming a rehearsal occurred.
+- Only permission/status documentation changes; source, labels, metrics, table/PDF hashes and private-data restrictions remain unchanged. Final publication is still limited to code and safe aggregates, without force.
