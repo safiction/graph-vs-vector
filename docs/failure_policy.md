@@ -1,6 +1,6 @@
 # Failure and N/A policy
 
-This policy is for the paired preliminary evaluation. Record team agreement before calculating system-level correctness aggregates.
+This is the policy used for the completed final paired evaluation: 160 successful answers, no technical failures, 14 retained capped answers and complete adopted binary labels. The [grading record](<grading_report.md>) documents the explicit calibration exception; accepting those automated scores does not validate them as human correctness.
 
 ## Generation failures
 

@@ -1,0 +1,4 @@
+# Keep hash-pinned evidence bytes unchanged, including Windows checkouts.
+reports/final/evidence/* -text
+# The report builder writes canonical LF CSVs on every platform.
+reports/final/*.csv text eol=lf

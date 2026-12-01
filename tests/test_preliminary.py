@@ -49,7 +49,7 @@ class PreliminaryContracts(unittest.TestCase):
         self.assertIsNone(agreement({'a': 1}, {'a': 1})['kappa'])
 
     def test_export_blinding_unresolved_grades_and_adjudication(self):
-        with tempfile.TemporaryDirectory(dir=ROOT / 'data') as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'corpus').mkdir()
             (root / 'corpus/document_ids.txt').write_text('source\n', encoding='utf-8')

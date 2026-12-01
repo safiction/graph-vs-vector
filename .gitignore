@@ -1,2 +1,7 @@
 data/
 __pycache__/
+.scratch/
+.venv*/
+.pytest_cache/
+build/
+*.py[cod]
