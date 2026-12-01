@@ -30,8 +30,24 @@ class ReportTests(unittest.TestCase):
                 self.assertIn(f'QA section {i}', page.extract_text())
                 self.assertIn('Unicode κ Пример → evidence.', page.extract_text())
 
+    def test_renders_four_pages_with_matching_footer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, target = Path(tmp) / 'four.md', Path(tmp) / 'four.pdf'
+            source.write_text('<!-- pagebreak -->'.join(f'# Four-page section {i}' for i in range(1, 5)))
+            try:
+                renderer.render_report(source, target)
+            except ValueError as exc:
+                self.fail(f'Four explicitly separated pages must render: {exc}')
+            pages = PdfReader(target).pages
+            self.assertEqual(len(pages), 4)
+            for i, page in enumerate(pages, 1):
+                self.assertIn(f'Four-page section {i}', page.extract_text())
+                self.assertIn(f'{i} / 4', page.extract_text())
+
     def test_wrong_page_count_or_empty_section_is_rejected_without_output(self):
-        cases = ['# One page', '<!-- pagebreak -->'.join(['# Page'] * 7),
+        cases = ['# One page', '<!-- pagebreak -->'.join(['# Page'] * 5),
+                 '<!-- pagebreak -->'.join(['# Page'] * 7),
+                 '<!-- pagebreak -->'.join(['# Page'] * 3 + [' ']),
                  '<!-- pagebreak -->'.join(['# Page'] * 5 + [' '])]
         with tempfile.TemporaryDirectory() as tmp:
             source, target = Path(tmp) / 'source.md', Path(tmp) / 'output.pdf'

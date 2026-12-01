@@ -49,3 +49,6 @@ The user subsequently requested a push **after completion**. This authorizes pus
 
 ### Rehearsal waiver
 On 2026-12-01, after the final Spec review identified the outstanding T13 rehearsal criterion, the user explicitly selected: “Да, завершить и сделать push без репетиции”. This waives only the actual eight-minute oral rehearsal. The calculated defense script remains a deliverable, not evidence of a performed rehearsal. This changes no experimental inputs, labels, metrics, human-validation claims or private-data publication restrictions.
+
+### Report length amendment
+The user's later requirement “репорт должен быть 4 страницы” supersedes the original six-page report length. The revised report must contain exactly four pages without changing the recorded results, uncertainty, denominators or LLM-only limitations. The existing oral-rehearsal waiver and private-data publication restrictions remain unchanged.

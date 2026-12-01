@@ -133,3 +133,9 @@
 ## 2026-12-01 — final review and explicit rehearsal waiver
 - Final artifact Standards: no findings. Final artifact Spec: numbers/provenance verified, one Important outstanding T13 actual rehearsal criterion. The user explicitly selected “Да, завершить и сделать push без репетиции”; this closes that requirement by waiver, not by claiming a rehearsal occurred.
 - Only permission/status documentation changes; source, labels, metrics, table/PDF hashes and private-data restrictions remain unchanged. Final publication is still limited to code and safe aggregates, without force.
+
+## Follow-up — four-page report requested
+- The user subsequently required exactly four report pages, superseding the original six-page length only. Condensed narrative; retained six result tables are byte-for-byte identical as parsed Markdown cells (main metrics/CIs/n, types, old40/new160, ablations, timing and judge agreement). The packing-size table is omitted from the shorter narrative; its measurements remain in the frozen analysis.
+- Renderer now accepts four or six explicitly separated nonempty sections and verifies the actual footer/page count; existing overflow/new-target/v1/symlink protections remain. Four-page regression was observed RED on the old six-only guard, then GREEN; all10 actual PDF tests passed. Unsupported five-page and empty four-page fixtures are rejected.
+- New public PDF has four pages, SHA25686cd8300da40d78057e9c7fd58994cb3a19fa0fb62bae875eb0158bc4e6bc323; source SHAdcc157495add2728051714dcca655368548e422e8932e149620e5ebde2bca553. All four pages visually inspected without clipping at unchanged10pt/14leading. Prior six-page PDF retained privately and in Git history.
+- Scientific inputs, labels, nine unresolved decisions, CSVs, analysis18241bfc... and defense script unchanged. No inference, scoring, graph rebuild or new dependency. Existing oral-rehearsal waiver/private-data restrictions remain in force.

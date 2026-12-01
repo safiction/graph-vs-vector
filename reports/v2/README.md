@@ -1,6 +1,6 @@
 # Evaluation v2 — exploratory local RTX 5080 run
 
-[Six-page report (PDF)](<REPORT.pdf>) · [Report source](<REPORT.md>) · [Russian eight-minute defense script](<TALK.md>) · [Reproduction guide](<../../docs/v2_reproduction.md>)
+[Four-page report (PDF)](<REPORT.pdf>) · [Report source](<REPORT.md>) · [Russian eight-minute defense script](<TALK.md>) · [Reproduction guide](<../../docs/v2_reproduction.md>)
 
 ## Results and scope
 

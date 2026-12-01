@@ -1,4 +1,4 @@
-"""Render exactly six literal <!-- pagebreak --> sections; no automatic pagination.
+"""Render four or six literal <!-- pagebreak --> sections; no automatic pagination.
 
 Supported Markdown: headings, paragraphs, bullets and rectangular pipe tables.
 """
@@ -21,8 +21,8 @@ from reportlab.platypus import Paragraph, Table, TableStyle
 def render_report(source, target):
     """Render trusted narrative to a NEW PDF, rejecting empty pages and overflow."""
     pages = Path(source).read_text(encoding='utf-8').split('<!-- pagebreak -->')
-    if len(pages) != 6 or any(not page.strip() for page in pages):
-        raise ValueError('Report must have exactly 6 nonempty explicitly separated pages')
+    if len(pages) not in (4, 6) or any(not page.strip() for page in pages):
+        raise ValueError('Report must have exactly 4 or 6 nonempty explicitly separated pages')
     target = Path(os.path.abspath(target))
     root = Path(__file__).resolve().parents[1]
     if (target.exists() or any(p.is_symlink() for p in (target, *target.parents))
@@ -74,13 +74,13 @@ def render_report(source, target):
                 y -= h + 8
             canvas.setFont('DejaVu', 8)
             canvas.setFillColor(colors.HexColor('#607489'))
-            canvas.drawString(44, 28, f'GraphRAG vs Vector RAG · {number} / 6')
+            canvas.drawString(44, 28, f'GraphRAG vs Vector RAG · {number} / {len(pages)}')
             canvas.showPage()
             keys.append(key)
         canvas.save()
         reader = PdfReader(temporary)
-        if len(reader.pages) != 6 or any(' '.join(key.split()) not in ' '.join(page.extract_text().split()) for key, page in zip(keys, reader.pages)):
-            raise ValueError('Rendered PDF failed six-page/key-text verification')
+        if len(reader.pages) != len(pages) or any(' '.join(key.split()) not in ' '.join(page.extract_text().split()) for key, page in zip(keys, reader.pages)):
+            raise ValueError('Rendered PDF failed page-count/key-text verification')
         os.link(temporary, target)
     finally:
         Path(temporary).unlink(missing_ok=True)
