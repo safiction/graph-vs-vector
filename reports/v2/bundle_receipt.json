@@ -1,0 +1,68 @@
+{
+  "analysis_complete": false,
+  "analysis_sha256": "18241bfc428ecb62648b9457671c878397a4346c434d13f3f87b67929123caff",
+  "coordinator_forms": {
+    "followup_bundles": 2,
+    "legacy_bundles": 1,
+    "primary_bundles": 25,
+    "secondary_bundles": 13
+  },
+  "external_transfer_performed": false,
+  "final_label_slots": {
+    "answer": 8232,
+    "context": 5316
+  },
+  "fresh_import_all_four_table_files_byte_match": true,
+  "fresh_import_analysis_match": true,
+  "human_gate_passed": false,
+  "label_source": "exploratory_llm",
+  "local_only": true,
+  "notice": "Private execution package is a thin local reference, not self-contained inference. Raw archives/maps/text are not Git/public artifacts. Final public report is delivered separately. Hashes and successful replay are not human validation.",
+  "packages": [
+    {
+      "file_count": 31,
+      "kind": "private_execution",
+      "local_only": true,
+      "mode": "thin_reference_not_self_contained_inference",
+      "payload_bytes": 249225,
+      "roundtrip_verified": true,
+      "trusted_receipt_sha256": "b0cbafca69852028b1d518cb2fa2d005b833462dac0ee3205a9d99905bd2d601",
+      "zip_bytes": 258244,
+      "zip_index_bytes": 4439,
+      "zip_sha256": "3090c9b0f08473d99d64452d0d87de904db156af26b3550655c0340b23d2707d"
+    },
+    {
+      "file_count": 1222,
+      "kind": "private_review_coordinator",
+      "local_only": true,
+      "mode": "coordinator_only_not_for_graders_or_public",
+      "payload_bytes": 19023018,
+      "roundtrip_verified": true,
+      "trusted_receipt_sha256": "28b0676ff65d4a82a5e266c3dc029fc372fc1d647889ceb2a3ca1741e80f7bc5",
+      "zip_bytes": 19527859,
+      "zip_index_bytes": 224307,
+      "zip_sha256": "c1d8a6bb96308eabf50c9ec34b6ca62689664f49cbdf7aa15955a65fb86cf98e"
+    },
+    {
+      "file_count": 3757,
+      "kind": "private_audit",
+      "local_only": true,
+      "mode": "standalone_cpu_analysis_not_inference",
+      "payload_bytes": 170880031,
+      "roundtrip_verified": true,
+      "trusted_receipt_sha256": "33649d191875bb0f2cd5c675ef5908d50bdb514ae6c609784bc64ebb937869f9",
+      "zip_bytes": 172274495,
+      "zip_index_bytes": 642370,
+      "zip_sha256": "f577f276362582002aa65c721759090d045741a7efb35cb3b3de256e2e5073b6"
+    }
+  ],
+  "public_data_release_authorized": false,
+  "schema_version": "v2_private_bundle_receipt",
+  "secondary_decisions": 2220,
+  "site_packages_disabled": true,
+  "source_commit": "b3bcb1ecbbe707c75017c36b1387b66b1939a28a",
+  "unresolved_slots": {
+    "answer": 5,
+    "context": 4
+  }
+}

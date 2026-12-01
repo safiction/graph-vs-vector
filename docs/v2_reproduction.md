@@ -18,21 +18,55 @@ Use `data/.venv-graph-answers/bin/python`. Verify unchanged v1 replay:
 data/.venv-graph-answers/bin/python scripts/reproduce_results.py --output build/v1-replay
 ```
 
-Expected: three `MATCH` tables,160 answers/1296 facts. For v2, use saved main/ablation/timing attempts and the actual validated flat answer/context label files. Substitute `ANSWER_LABELS` and `CONTEXT_LABELS` with the private importer output paths; these are inputs, not commands that produce labels:
+Expected: three `MATCH` tables,160 answers/1296 facts. Final v2 analysis uses the preserved attempts and final explicit answer/context labels, not a model or judge call:
 
 ```bash
-data/.venv-graph-answers/bin/python scripts/analyze_submission_v2.py \
+data/.venv-graph-answers/bin/python -S scripts/analyze_submission_v2.py \
   --attempts data/remediation_v2/execution/attempts \
   --questions data/packages/graph_results_15000/corpus/questions/fold_a.labels.jsonl \
   --questions data/packages/graph_results_15000/corpus/questions/fold_b.labels.jsonl \
-  --labels "$ANSWER_LABELS" --labels "$CONTEXT_LABELS" \
-  --manifest data/remediation_v2/execution/inputs_manifest.json --output build/v2
-# Exact second replay: same inputs, a NEW output, and --check build/v2/analysis.json.
-data/.venv-graph-answers/bin/python scripts/analyze_submission_v2.py --diagnostics \
-  --output data/remediation_v2/diagnostics
+  --labels data/remediation_v2/labels/final_answer.jsonl \
+  --labels data/remediation_v2/labels/final_context.jsonl \
+  --manifest data/remediation_v2/execution/inputs_manifest.json \
+  --coverage-exclusions data/packages/graph_results_15000/corpus/questions/coverage_exclusions.json \
+  --summaries data/packages/graph_results_15000/results/summaries \
+  --output build/v2-final-replay --check data/remediation_v2/analysis_final/analysis.json
 ```
 
-Analysis writes per-question/slice metrics, paired stratified10,000-resample seed42 CIs, timing and explicit denominators. Missing labels are unresolved, not0. Main supporting-fact coverage is mandatory; ablations are N/A unless separately judged. GPT consistency is not human truth; human κ gate remains unpassed. Diagnostics sample50 relations+50 claims is precision-only, not recall. The Lead owns final report and run completeness claims.
+All800 main,360 ablation and480 fresh timing attempts are present and successful;16 smoke attempts are separate. All13,548 primary label slots are accounted for. After46 follow-up fact decisions,9 semantic ambiguities deliberately remain `needs_review` (5 answer/4 context). Thus `analysis.complete=false` is intentional—not missing attempts, omitted label slots or a replay failure. Unknowns are not0. The exact final analysis hash is `18241bfc428ecb62648b9457671c878397a4346c434d13f3f87b67929123caff`.
+
+Analysis writes per-question/slice metrics, paired stratified10,000-resample seed42 CIs, timing and explicit denominators. Main supporting-fact coverage is included; ablations remain N/A unless separately judged. Supporting-document coverage has189 applicable main question IDs, excluding10 empty gold sets and one ambiguous ID; it is not fact entailment. GPT consistency is not human truth; human κ gate remains unpassed. Diagnostics sample50 relations+50 claims is precision-only, not recall.
+
+### Standalone private CPU stage (no installed packages)
+
+The local private stage includes tracked replay Python, exact final labels/analysis, attempts, runtime receipts, required gold questions, used summary records and frozen aggregate tables. Both `questions/coverage_exclusions.json` and `manifests/coverage_exclusions.json` are required: the former is the CLI input; the latter independently anchors the frozen scoring policy. This is analysis-only, not a corpus/index/model distribution or inference reproduction.
+
+From the stage directory, use the absolute pinned interpreter below. `-S` disables site-package loading; no GPU libraries, weights or embedding/index binaries are needed. Choose NEW output directory names if replay outputs already exist:
+
+```bash
+cd /root/graph-vs-vector/data/remediation_v2/private_audit_stage
+export CUDA_VISIBLE_DEVICES='' HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+unset PYTHONPATH
+/root/graph-vs-vector/data/.venv-graph-answers/bin/python -S scripts/analyze_submission_v2.py \
+  --attempts attempts \
+  --questions questions/fold_a.labels.jsonl --questions questions/fold_b.labels.jsonl \
+  --labels labels/answer.jsonl --labels labels/context.jsonl \
+  --manifest inputs_manifest.json --coverage-exclusions questions/coverage_exclusions.json \
+  --summaries summaries --output replay_check --check analysis.json
+/root/graph-vs-vector/data/.venv-graph-answers/bin/python -S scripts/export_v2_tables.py \
+  --analysis replay_check/analysis.json --output replay_tables
+/root/graph-vs-vector/data/.venv-graph-answers/bin/python -S - <<'PY'
+from pathlib import Path
+for name in ('metrics.csv', 'paired.csv', 'timing.csv', 'tables_manifest.json'):
+    assert (Path('tables') / name).read_bytes() == (Path('replay_tables') / name).read_bytes(), name
+    print('MATCH', name)
+PY
+```
+
+The standalone whitelist uses role `config` for EXACT Git-tracked Python replay files: these are **executable reproduction configuration**, not hidden raw data. Their Git commit and individual SHA256 values are recorded in the private replay receipt. Analysis/CSV files use `diagnostics`, table manifests use `hashes`. Computed `replay_check/` and `replay_tables/` are excluded from the input whitelist; existing staged inputs are compared byte-for-byte, never overwritten. Source completeness does not authorize execution of an untrusted bundle: accept only a separately trusted manifest/source hash. Rights to underlying text remain unknown; this stage and any later data archive stay private/local. No ZIP is frozen by this replay step.
+
+Observed local replay: **`MATCH analysis.json` and byte-identical3 CSVs plus table manifest**, with `no_site=1` and no site-packages path. The [private replay receipt](../data/remediation_v2/cpu_replay_receipt.json) records3,574 approved inputs (124,143,020bytes), unchanged prior staged inputs, source commit `b3bcb1ecbbe707c75017c36b1387b66b1939a28a`, per-source hashes and all4 table hashes. A second replay with Python audit guards also matched; guards were configured to reject socket/subprocess/GPU-device/model-library operations and observed **zero such events** in both analysis and CSV export. These are measured local CPU replays, not external-machine inference or human validation.
 
 ## Inference (Lead/operator only)
 
