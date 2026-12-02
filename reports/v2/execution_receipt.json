@@ -1,0 +1,119 @@
+{
+  "schema_version": "evaluation-v2-public-execution",
+  "scope": "Aggregate measured execution only; quality grading is separate and not claimed complete here.",
+  "inputs_manifest_sha256": "6d3abc53647f600194a41efd4da09c933ba8802d3dda44fdbb721ae97a08533a",
+  "config_file_sha256": "ac4069c42bd63216e1bbb1a81728092242cab2980caa7cb46d02cc6a7415ba68",
+  "answer_model": {
+    "name": "Qwen2.5-3B-Instruct",
+    "quantization": "Q4_K_M",
+    "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "runtime": "Ollama0.18.0",
+    "seed": 42,
+    "evidence_input_output_limits": [
+      2560,
+      4096,
+      384
+    ],
+    "full_gpu_residency_verified_every_attempt": true,
+    "resident_model_bytes": 2404456448
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX5080",
+    "memory_mib": 16303,
+    "driver": "621.01",
+    "host": "WSL2 Linux x86_64",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.22.1",
+      "numpy": "2.5.2",
+      "igraph": "0.11.9",
+      "psutil": "7.2.2",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.4.0",
+      "safetensors": "0.8.0",
+      "Jinja2": "3.1.6"
+    }
+  },
+  "corpus": {
+    "chunks_sha256": "c460c32a6ee1a491c827c5116684b9a253e6bb501ea3444571f58052d3c9e3c6",
+    "source_manifest_sha256": "828cf3ec712f6735ecdc7ea05e1cb4486c5f6ceae235b42338640366f2da1be1",
+    "document_count": 15000,
+    "chunk_count": 45142,
+    "chunk_ids_sha256": "a771b85ffccd198f395807d830971a03c5171dae394f1698a20eeba761cbccef"
+  },
+  "new_index_builds": {
+    "bm25": {
+      "elapsed_seconds": 1.691393448000099,
+      "index_sha256": "c9fa502d5935d8567c3c7ee1ff335dd62c65c31e6158a8732e7e9e481d718b64",
+      "bytes": 162480128
+    },
+    "vector": {
+      "elapsed_seconds": 87.06699057899982,
+      "embeddings_sha256": "e95f52d672ea1ec7b86194d7168e8c8325b4f2540f2ce75143bf422643453f26",
+      "bytes": 138676352
+    },
+    "note": "Historical baseline binaries absent; these are newly measured rebuilds. Graph reused; historical full graph build cost unavailable, not zero."
+  },
+  "phases": {
+    "smoke": {
+      "attempts": 16,
+      "success": 16,
+      "failed": 0,
+      "fresh_attempts": 16,
+      "capped": 0,
+      "elapsed_wall_seconds": 36.19627161900007,
+      "separate_warmup_calls": 1,
+      "prompt_tokens": 37015,
+      "completion_tokens": 2136,
+      "run_config_sha256": "ed16b0b2395c58a656589a9e3e2661ca6fcba1142d71c27c38dc32499605959b"
+    },
+    "main": {
+      "attempts": 800,
+      "success": 800,
+      "failed": 0,
+      "fresh_attempts": 800,
+      "capped": 54,
+      "elapsed_wall_seconds": 890.2106510679996,
+      "separate_warmup_calls": 1,
+      "prompt_tokens": 1862635,
+      "completion_tokens": 123381,
+      "run_config_sha256": "6dbc6b722170da19f8da1ae34a79f4997fd2cacf8039f3c50c7581913eca577c"
+    },
+    "ablations": {
+      "attempts": 360,
+      "success": 360,
+      "failed": 0,
+      "fresh_attempts": 360,
+      "capped": 31,
+      "elapsed_wall_seconds": 427.56787491199975,
+      "separate_warmup_calls": 1,
+      "prompt_tokens": 642544,
+      "completion_tokens": 57059,
+      "run_config_sha256": "2780593bf516d35c9f2e4ac53c35d094ad806db2b5269a85a52fdb2637401e00"
+    },
+    "timing": {
+      "attempts": 480,
+      "success": 480,
+      "failed": 0,
+      "fresh_attempts": 480,
+      "capped": 51,
+      "elapsed_wall_seconds": 598.7584284359996,
+      "separate_warmup_calls": 1,
+      "prompt_tokens": 1120086,
+      "completion_tokens": 82364,
+      "run_config_sha256": "06fa3def8206a3fe433962a286a32a6a96490ab3b4e7ca340598a9474cd71738"
+    }
+  },
+  "totals": {
+    "saved_inference_attempts": 1656,
+    "quality_attempts": 1160,
+    "timing_attempts": 480,
+    "smoke_attempts": 16,
+    "separate_warmups": 4,
+    "nonempty_generator_calls": 1660,
+    "failed_attempts": 0,
+    "note": "Wall time includes host retrieval/setup, not integrated GPU-active time. No timing answers included in quality scores."
+  },
+  "timing_policy": "Three fresh repeats on original40; no main answer/timing reuse. Warm server; query embeddings batch-amortized separately; fixed system order. Not integrated GPU-active hours.",
+  "private_assets_published": false
+}
