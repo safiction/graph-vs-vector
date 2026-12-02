@@ -12,7 +12,7 @@ The final input contains **15,000 source documents from nine families and 45,142
 
 **This is a question-conditioned corpus, not blind sampling.** Gold document IDs were used for source inclusion, while gold answer text/facts stayed outside index/query/generator inputs. Results do not establish blind full-corpus performance; the meaning of corpus-wide questions can also change on a subset.
 
-[Corpus receipt and hashes](<../reports/graph/portable_15000_bundle.json>) · [Selected document IDs](<../reports/graph/portable_15000_document_ids.txt>) · [Frozen corpus identity](<../manifests/baseline_corpus_15000.json>) · [Package verification](<PORTABLE_CORPUS_15000.md>)
+[Frozen corpus identity](<../manifests/baseline_corpus_15000.json>) · [Package verification](<PORTABLE_CORPUS_15000.md>)
 
 Chunks use the pinned BGE tokenizer, maximum 512 tokens including special tokens, no overlap. All systems consume the same IDs/text; the answer tokenizer separately measures the final packed-context budget. [Chunking details](<data_preparation.md>).
 

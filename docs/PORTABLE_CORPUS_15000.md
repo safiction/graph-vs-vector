@@ -1,6 +1,6 @@
 # Frozen portable comparison corpus
 
-The completed study consumes **15,000 documents / 45,142 chunks** from the same frozen package. [Selection/provenance](<dataset.md>) describes the question-conditioned inclusion of all 423 gold document IDs; [the machine-readable receipt](<../reports/graph/portable_15000_bundle.json>) pins upstream revision, source counts and archive SHA256.
+The completed study consumes **15,000 documents / 45,142 chunks** from the same frozen package. [Selection/provenance](<dataset.md>) describes the question-conditioned inclusion of all 423 gold document IDs.
 
 The original archive is `corpus_15000.tar.gz`, SHA256 `b824d51efc75e7750c1bc770c2f4d05923584b4fbb440589ac2c3c2eb52f2f52`, 89,392,181 bytes. It is retained outside Git with a checksum sidecar, not downloadable from this checkout. Copy the archive and its checksum from the team, then:
 
@@ -31,6 +31,6 @@ python scripts/package_corpus_subset.py \
   --output data/exports/corpus_15000 --documents 15000 --seed 42
 ```
 
-The builder refuses an existing directory. The exact original source/newline bytes and tokenizer version are required for byte-identical regeneration. Verify against the receipt, not merely matching document counts. The selected [document-ID list](<../reports/graph/portable_15000_document_ids.txt>) remains frozen in Git.
+The builder refuses an existing directory. The exact original source/newline bytes and tokenizer version are required for byte-identical regeneration. Do not treat matching document counts alone as proof of an identical corpus.
 
 [Full reproduction boundaries and environments](<reproducibility.md>) · [Graph construction](<graph_rag.md>)

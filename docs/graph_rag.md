@@ -1,13 +1,13 @@
 # Graph construction and retrieval
 
-This is a custom source-grounded implementation inspired by [GraphRAG](https://arxiv.org/abs/2404.16130), not the Microsoft GraphRAG package. The final comparison uses the complete frozen 15k corpus, not an extraction sample. [Final results](<../reports/final/RESULTS.md>) and [reproducibility](<reproducibility.md>) are the submission entry points.
+This is a custom source-grounded implementation inspired by [GraphRAG](https://arxiv.org/abs/2404.16130), not the Microsoft GraphRAG package. The final comparison uses the complete frozen 15k corpus, not an extraction sample. The repository README and final report are the submission entry points.
 
 ## Construction
 
-1. Extract entities and relations from each shared chunk using Qwen3.5 9B FP8 via local vLLM. The graph construction model is **not** the shared Qwen2.5 3B answer generator. [Weight hashes](<../reports/graph/vllm_weights.json>) and the [bounded server configuration](<../configs/graph_vllm_5080_bounded.json>) pin inference. The complete run uses eight concurrent requests, 8,192-token model context and no CPU weight offload.
+1. Extract entities and relations from each shared chunk using Qwen3.5 9B FP8 via local vLLM. The graph construction model is **not** the shared Qwen2.5 3B answer generator. The [bounded server configuration](<../configs/graph_vllm_5080_bounded.json>) pins inference. The complete run uses eight concurrent requests, 8,192-token model context and no CPU weight offload.
 2. Retain exact source quotations and chunk offsets; reject invented quotations, absent endpoints and malformed/truncated output. Normalize Unicode/case/punctuation when merging entity names; do not assume acronym/person-name resolution. Source substring checks prove traceability, not semantic entailment.
 3. Build an undirected support-weighted projection and detect Leiden communities (seed 42, modularity, resolution 1, iterations until stable). Each multi-node summary uses at most 12 source snippets and up to four cited claims; singletons use exact excerpts. Extractive fallback remains distinguishable from model synthesis.
-4. Audit source IDs, hashes, quotation spans and community links. Save every attempt and retry, including rejected items/costs. The [completion receipt](<../reports/graph/completion.json>) records final counts and provenance.
+4. Audit source IDs, hashes, quotation spans and community links. Save every attempt and retry, including rejected items and costs.
 
 ## Retrieval
 

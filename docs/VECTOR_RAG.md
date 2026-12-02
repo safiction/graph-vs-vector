@@ -27,7 +27,7 @@ The prompt asks the model to use only supplied evidence, treat source text as un
 
 Saved attempts retain answer text, actual packed context, source IDs, timing components, token counts, status, finish reason and frozen run identity. Failures and output-capped answers remain explicit; changing code/config requires a new output directory. Atomic checkpoints, OS writer locks and input/index checksums protect resume. External indexes are read-only to the runner.
 
-[Baseline implementation receipt](<../reports/final/evidence/baseline_implementation.json>) · [Baseline run identity](<../reports/final/evidence/baseline_run_config.json>) · [Observed environment lock](<../reports/baselines/requirements-lock.txt>) · [Failure policy](<failure_policy.md>)
+The final scope, results, and limitations are maintained in the repository README and final report.
 
 The original baseline bundle lacked one raw source JSON, although its verified rendered document/chunks were present; the graph delivery contains the raw source. This did not remove any indexed chunks. Historic Windows/WSL and physical-GPU differences prevent a controlled latency-speedup claim.
 
