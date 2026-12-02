@@ -1,0 +1,42 @@
+GRAPH RAG VERSUS VECTOR RAG
+6 minute defense notes
+
+
+SLIDE 1: Problem and experimental scope
+
+Our project compares four retrieval strategies for enterprise question answering: BM25, dense vector retrieval, graph-local retrieval, and graph-global retrieval.
+
+Our question was not only which system has the best average score. We wanted to test whether the answer depends on the kind of question. A direct factual lookup, a multi-hop question, a broad corpus-level question, and a fuzzy question can require different retrieval behavior.
+
+To make the comparison fair, we fixed the rest of the RAG pipeline. Every method used the same frozen corpus of 15,000 documents, the same Qwen answer generator, the same prompt, the same retrieval depth, and the same context budget.
+
+Each system answered the same 40 questions. The set was balanced across four types, with ten questions per type. This was important in our proposal and midway plan, because one overall number can hide where a retrieval method helps or fails.
+
+Transition: Next, we will explain how we made the comparison and how we evaluated answers.
+
+SLIDE 2: Shared pipeline and evaluation, Results by question type
+
+BM25 searches chunks lexically using SQLite FTS5. The vector method uses BGE embeddings and exact similarity search. Graph-local links question entities to a source-grounded entity graph and retrieves nearby chunks. Graph-global retrieves source-backed claims from graph communities.
+
+Retrieval was the intended difference. The generator received the same maximum of ten retrieved items, the same 2,560-token evidence limit, the same 4,096-token input limit, and the same 384-token output limit.
+
+We measured correctness as the fraction of atomic reference facts satisfied by an answer. We also measured supporting-document coverage separately. A retrieved gold document does not automatically mean that the answer actually contains the required facts.
+
+For evaluation, two team members independently reviewed 24 development answers with 68 facts and resolved four disagreements. This gave us a human reference set.
+
+We compared two local LLM judges with this reference. Qwen 7B reached a Cohen's kappa of 0.555, while Gemma 12B reached 0.763. We selected Gemma because it had higher agreement with the human reference and used it for the 1,296 final fact labels.
+
+There is an important limitation. Gemma did not meet the planned 0.6 threshold for multi-hop questions, and corpus-global questions had no calibration examples. Therefore, the final correctness scores are automated estimates, not human-adjudicated ground truth.
+
+Transition: We can now look at the overall results and, more importantly, the results for each question type.
+
+The main result is that BM25 has the highest overall automated correctness, with a score of 0.517. Vector retrieval follows at 0.414, graph-local at 0.364, and graph-global at 0.220.
+
+The type breakdown is the key part of the result. BM25 has the highest score for single-fact, multi-hop, and fuzzy questions. Graph-local has the highest observed score for corpus-global questions, at 0.439.
+
+This pattern is consistent with the intuition behind graph retrieval. A corpus-global question may benefit from connected evidence across documents. However, we should not overclaim. The graph-local minus BM25 difference on corpus-global questions is positive, but its 95 percent confidence interval includes zero. With ten questions in that group, we cannot claim a reliable advantage or define a routing rule.
+
+Another useful finding is that document coverage and correctness are different. Graph-global has higher document coverage than graph-local, but lower correctness. This means that source provenance is useful for auditing, but it does not guarantee that the retrieved content supports a complete answer.
+
+SLIDE 3: conclusions
+To conclude, BM25 is the strongest method overall in this fixed experiment. Graph-local shows a promising but unresolved signal for corpus-global questions. Future work should add human grading for the calibration-limited types and evaluate a larger independent set.

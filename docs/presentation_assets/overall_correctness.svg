@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Overall automated fact correctness with confidence intervals</title>
+  <desc id="desc">Horizontal bars show mean Gemma 12B fact correctness and 95 percent question bootstrap intervals for four retrieval systems.</desc>
+  <rect width="1600" height="900" fill="#ffffff"/>
+  <text x="100" y="75" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#15283d">Overall automated fact correctness</text>
+  <text x="100" y="118" font-family="Arial, sans-serif" font-size="24" fill="#526777">Gemma 12B labels • 40 paired questions • 95% question-bootstrap intervals</text>
+  <g stroke="#d9e2e8" stroke-width="2">
+    <line x1="390" y1="190" x2="390" y2="735"/><line x1="570" y1="190" x2="570" y2="735"/><line x1="750" y1="190" x2="750" y2="735"/>
+    <line x1="930" y1="190" x2="930" y2="735"/><line x1="1110" y1="190" x2="1110" y2="735"/><line x1="1290" y1="190" x2="1290" y2="735"/>
+    <line x1="1470" y1="190" x2="1470" y2="735"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="24" fill="#526777" text-anchor="middle">
+    <text x="390" y="775">0.0</text><text x="570" y="775">0.1</text><text x="750" y="775">0.2</text><text x="930" y="775">0.3</text>
+    <text x="1110" y="775">0.4</text><text x="1290" y="775">0.5</text><text x="1470" y="775">0.6</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#15283d" text-anchor="end">
+    <text x="350" y="292">BM25</text><text x="350" y="422">Vector</text><text x="350" y="552">Graph-local</text><text x="350" y="682">Graph-global</text>
+  </g>
+  <g fill="#1f4e79"><rect x="390" y="240" width="931" height="68" rx="5"/></g>
+  <g fill="#2a9d8f"><rect x="390" y="370" width="745" height="68" rx="5"/></g>
+  <g fill="#e76f51"><rect x="390" y="500" width="655" height="68" rx="5"/></g>
+  <g fill="#7a8793"><rect x="390" y="630" width="396" height="68" rx="5"/></g>
+  <g stroke="#315a77" stroke-width="5">
+    <line x1="1124" y1="211" x2="1522" y2="211"/><line x1="1124" y1="197" x2="1124" y2="225"/><line x1="1522" y1="197" x2="1522" y2="225"/>
+    <line x1="937" y1="341" x2="1340" y2="341"/><line x1="937" y1="327" x2="937" y2="355"/><line x1="1340" y1="327" x2="1340" y2="355"/>
+    <line x1="856" y1="471" x2="1243" y2="471"/><line x1="856" y1="457" x2="856" y2="485"/><line x1="1243" y1="457" x2="1243" y2="485"/>
+    <line x1="634" y1="601" x2="954" y2="601"/><line x1="634" y1="587" x2="634" y2="615"/><line x1="954" y1="587" x2="954" y2="615"/>
+  </g>
+  <g fill="#ffffff">
+    <rect x="1228" y="190" width="190" height="42" rx="4"/><rect x="1044" y="320" width="190" height="42" rx="4"/>
+    <rect x="966" y="450" width="190" height="42" rx="4"/><rect x="701" y="580" width="190" height="42" rx="4"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#15283d" text-anchor="middle">
+    <text x="1323" y="219">[0.408, 0.629]</text><text x="1139" y="349">[0.304, 0.528]</text>
+    <text x="1061" y="479">[0.259, 0.474]</text><text x="796" y="609">[0.135, 0.313]</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#ffffff">
+    <text x="410" y="286">0.517</text><text x="410" y="416">0.414</text><text x="410" y="546">0.364</text><text x="410" y="676">0.220</text>
+  </g>
+  <text x="100" y="855" font-family="Arial, sans-serif" font-size="23" fill="#526777">Correctness is the macro mean of per-question satisfied-fact fractions.</text>
+</svg>

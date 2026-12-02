@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Automated fact correctness by question type</title>
+  <desc id="desc">Grouped bar chart comparing BM25, Vector, Graph-local, and Graph-global across four question types.</desc>
+  <rect width="1600" height="900" fill="#ffffff"/>
+  <text x="100" y="58" font-family="Arial, sans-serif" font-size="40" font-weight="700" fill="#15283d">Automated fact correctness by question type</text>
+  <text x="100" y="98" font-family="Arial, sans-serif" font-size="23" fill="#526777">Gemma 12B labels • 10 paired questions per type • higher is better</text>
+  <g stroke="#d9e2e8" stroke-width="2">
+    <line x1="160" y1="720" x2="1510" y2="720"/><line x1="160" y1="640" x2="1510" y2="640"/>
+    <line x1="160" y1="560" x2="1510" y2="560"/><line x1="160" y1="480" x2="1510" y2="480"/>
+    <line x1="160" y1="400" x2="1510" y2="400"/><line x1="160" y1="320" x2="1510" y2="320"/>
+    <line x1="160" y1="240" x2="1510" y2="240"/><line x1="160" y1="160" x2="1510" y2="160"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="23" fill="#526777" text-anchor="end">
+    <text x="140" y="728">0.0</text><text x="140" y="648">0.1</text><text x="140" y="568">0.2</text><text x="140" y="488">0.3</text>
+    <text x="140" y="408">0.4</text><text x="140" y="328">0.5</text><text x="140" y="248">0.6</text><text x="140" y="168">0.7</text>
+  </g>
+  <line x1="160" y1="720" x2="1510" y2="720" stroke="#6e8191" stroke-width="3"/>
+  <g fill="#1f4e79">
+    <rect x="240" y="206" width="48" height="514" rx="3"/><rect x="560" y="402" width="48" height="318" rx="3"/>
+    <rect x="880" y="413" width="48" height="307" rx="3"/><rect x="1200" y="203" width="48" height="517" rx="3"/>
+  </g>
+  <g fill="#2a9d8f">
+    <rect x="296" y="406" width="48" height="314" rx="3"/><rect x="616" y="438" width="48" height="282" rx="3"/>
+    <rect x="936" y="388" width="48" height="332" rx="3"/><rect x="1256" y="322" width="48" height="398" rx="3"/>
+  </g>
+  <g fill="#e76f51">
+    <rect x="352" y="506" width="48" height="214" rx="3"/><rect x="672" y="464" width="48" height="256" rx="3"/>
+    <rect x="992" y="369" width="48" height="351" rx="3"/><rect x="1312" y="376" width="48" height="344" rx="3"/>
+  </g>
+  <g fill="#7a8793">
+    <rect x="408" y="666" width="48" height="54" rx="3"/><rect x="728" y="695" width="48" height="25" rx="3"/>
+    <rect x="1048" y="410" width="48" height="310" rx="3"/><rect x="1368" y="404" width="48" height="316" rx="3"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#15283d" text-anchor="middle">
+    <text x="264" y="193">0.642</text><text x="584" y="389">0.398</text><text x="904" y="400">0.384</text><text x="1224" y="190">0.646</text>
+    <text x="320" y="393">0.392</text><text x="640" y="425">0.353</text><text x="960" y="375">0.415</text><text x="1280" y="309">0.497</text>
+    <text x="376" y="493">0.267</text><text x="696" y="451">0.320</text><text x="1016" y="356">0.439</text><text x="1336" y="363">0.430</text>
+    <text x="432" y="653">0.067</text><text x="752" y="682">0.031</text><text x="1072" y="397">0.388</text><text x="1392" y="391">0.395</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#15283d" text-anchor="middle">
+    <text x="348" y="774">Single-fact</text><text x="668" y="774">Multi-hop</text>
+    <text x="988" y="774">Corpus-global</text><text x="1308" y="774">Fuzzy</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="24" fill="#15283d">
+    <rect x="340" y="832" width="24" height="24" fill="#1f4e79"/><text x="374" y="853">BM25</text>
+    <rect x="545" y="832" width="24" height="24" fill="#2a9d8f"/><text x="579" y="853">Vector</text>
+    <rect x="760" y="832" width="24" height="24" fill="#e76f51"/><text x="794" y="853">Graph-local</text>
+    <rect x="1040" y="832" width="24" height="24" fill="#7a8793"/><text x="1074" y="853">Graph-global</text>
+  </g>
+</svg>

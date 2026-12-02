@@ -6,71 +6,93 @@
 \usepackage{url}
 \usepackage{booktabs}
 \usepackage{microtype}
-\makeatletter
-\renewcommand{\@noticestring}{DKR Course Project, Innopolis University, December 2026.}
-\makeatother
+\usepackage{neurips_2026}
 
-\title{GraphRAG versus Vector RAG on a Frozen Enterprise Corpus:\\
-A Paired Evaluation}
-\author{Karina Shaikhutdinova \quad Artem Mikhailin \quad Safina Mukhamedshina\\
-Innopolis University}
+\title{D1. GraphRAG vs Vector RAG, Refereed Properly}
+\author{%
+  Karina Shaikhutdinova, Artem Mikhailin, Safina Mukhamedshina \\
+  Innopolis University, [F26] ``Data and Knowledge Representation'' \\
+  \texttt{k.shaikhutdinova, a.mikhailin, s.mukhamedshina}%
+}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We compare BM25, dense vector retrieval, graph-local retrieval and graph-global community retrieval on a frozen 15,000-document enterprise corpus. All systems use the same Qwen2.5-3B-Instruct generator, prompt, greedy decoding, and evidence/input/output budgets. The completed experiment contains 800 main answer attempts over 200 fixed questions (50 per type), plus prespecified ablations and fresh timing runs. Manual fact annotation gives BM25 the highest observed correctness: 44.6\% (95\% stratified bootstrap CI 39.7--49.7), versus 37.7\% for vector, 26.8\% for graph-local, and 21.6\% for graph-global. The corpus was conditioned on gold-document inclusion, so we report conditional comparisons and reproducible aggregate evidence rather than a universal winner.
+We compare BM25, dense vector retrieval, graph-local retrieval, and graph-global community retrieval on the same frozen enterprise corpus. The paired evaluation contains 40 questions: ten single-fact, ten multi-hop, ten corpus-global, and ten fuzzy questions. All systems share the corpus, answer generator, prompt, and context budget. Fact correctness is produced by Gemma 12B, selected after comparison with an adjudicated human development reference: its overall Cohen's $\kappa$ is 0.763, compared with 0.555 for Qwen 7B. BM25 has the highest observed automated correctness (0.517), followed by vector (0.414), graph-local (0.364), and graph-global (0.220). BM25 leads three question types, while graph-local has the highest observed corpus-global score (0.439).
 \end{abstract}
 
 \section{Introduction}
-Retrieval-augmented generation (RAG) grounds a generator in retrieved external evidence \citep{lewis2020rag}. Dense retrieval is often effective for semantic matching, while GraphRAG aims to organize linked evidence and communities for local and corpus-level questions \citep{edge2024graphrag}. Neither motivation establishes that graph retrieval improves every enterprise query. Direct lookup, multi-hop, corpus-global and fuzzy questions may require different evidence; comparisons can also be confounded by changed corpora, prompts, context budgets, or answer models.
+Retrieval-augmented generation (RAG) grounds a language model in retrieved evidence \citep{lewis2020rag}. Dense retrieval can match semantically related chunks, whereas graph-based retrieval organizes connected entities and communities for local or corpus-wide synthesis \citep{edge2024graphrag}. Enterprise questions are heterogeneous: a direct lookup, a multi-hop dependency, a corpus-wide question, and a fuzzy query need not reward the same retriever. A credible comparison must therefore preserve the corpus, generator, prompt, and evidence budget while reporting results by question type.
 
-We ask how four retrieval paths compare when those latter factors are held fixed. Our contributions are (i) a shared, source-traceable corpus and generation contract; (ii) BM25, BGE vector, entity-neighborhood graph-local, and community-summary graph-global implementations; (iii) manual fact annotation with paired, question-level analysis; and (iv) explicit disclosure of the experiment's generalization limits. This is a custom graph implementation, not the Microsoft GraphRAG software package.
+We compare four source-traceable retrieval paths under that shared contract: lexical BM25, dense vector retrieval, graph-local neighborhood retrieval, and graph-global community retrieval. The evaluation uses the same frozen question IDs for every system, balancing all four question types, retaining packed evidence and answer outputs, and analyzing paired differences. This is a custom graph implementation.
 
 \section{Methodology}
-\paragraph{Data and design.} We use a pinned EnterpriseRAG-Bench snapshot \citep{sun2026enterprise,enterprisecommit}. The shared corpus contains 15,000 documents and 45,142 chunks; it was selected with source-proportional quotas and mandatory inclusion of known gold documents. Thus retrieval and generation never receive reference answers or labels, but source availability is question-conditioned and results need not generalize to an unconditioned corpus. The main population has 200 frozen evaluation questions, balanced at 50 each for single-fact, multi-hop, corpus-global and fuzzy types. The original 40 questions were previously inspected; we report them separately from the additional 160.
+\paragraph{Corpus and systems.} The source is a EnterpriseRAG-Bench\citep{sun2026enterprise,enterprisecommit} (MIT license): ${\approx}500$k synthetic internal documents from 9 sources, includes deliberate noise (misfiled documents, conflicting near-duplicates) and internal codenames. Each of its 500 questions (10 categories) has a gold answer, a list of atomic \emph{answer facts} (1--46 per question) and, except for \emph{High Level} and \emph{Info Not Found}, 1--10 gold document IDs.
 
-\paragraph{Retrievers and generation.} BM25 uses SQLite FTS5 with BM25 parameters $k_1=1.2,b=0.75$ \citep{robertson2009bm25}. Vector retrieval uses BGE-base-en-v1.5 embeddings, L2-normalization and exact inner-product search \citep{xiao2023bge}. Graph-local extracts source-span entities and relations, normalizes them into an entity graph, links query entities, expands one hop, and ranks supporting chunks. Graph-global ranks community titles and source-backed claims; its evidence unit is a community claim rather than an original chunk. The reused graph has 136,470 nodes, 43,147 edges and 102,679 communities, 90.9\% of which are singleton communities.
+\textbf{Question set.} We map categories onto the four \href{https://lukmanovr.github.io/dkr/lectures/05-kg-reasoning.html}{Week~5} types and sample 200 questions, 50 per type, with a fixed seed; \emph{Miscellaneous} and \emph{Info Not Found} are not used.
 
-All paths use $k=10$, a 2,560-token evidence cap, 4,096-token input cap and 384-token completion cap. The common Qwen2.5-3B-Instruct/Q4\_K\_M generator runs through Ollama 0.18.0 with temperature zero and seed 42. Its prompt requires answers from supplied evidence, source citations and explicit uncertainty. Main execution made 800 attempts on a local RTX~5080: all technically succeeded. Nine fixed variants add 360 original-40 attempts ($k\in\{3,5\}$ for each retriever and graph-local depth two); three fresh serial timing repeats add 480 attempts. These repeats are operational measurements, not additional answer-quality observations.
+The frozen subset contains 15,000 documents and 45,142 chunks. Source-proportional selection included known gold documents; gold answers and fact labels were never provided to retrieval or generation. This improves source availability but makes the corpus question-conditioned rather than a random enterprise sample.
 
-\paragraph{Outcomes and analysis.} The primary outcome is the macro mean of each answer's manually annotated satisfied-reference-fact fraction. Fully correct means every fact is satisfied. Supporting-document coverage is the fraction of applicable gold document IDs represented in packed evidence; it is not fact entailment. The team manually annotated all 200 evaluation questions. Positive context support requires a verbatim quote and Unicode offsets.
+BM25 uses SQLite FTS5 with $k_1=1.2,b=0.75$ \citep{robertson2009bm25}. Vector retrieval uses BGE-base-en-v1.5 embeddings, L2-normalization, and exact inner-product ranking \citep{xiao2023bge}. Graph-local links question entities to a source-grounded entity/relation graph, expands one hop, and ranks supporting chunks. Graph-global ranks community titles and source-backed claims. The graph contains 136,470 nodes, 43,147 distinct edges, and 102,679 communities.
 
-We use 10,000 seed-42, type-stratified percentile bootstrap resamples of question IDs. Paired comparisons resample the same available IDs for both systems. Intervals describe variation across the frozen questions, not generation-seed variation or a new corpus sample.
+Every retriever uses $k=10$. The shared Qwen2.5-3B-Instruct generator receives at most 2,560 evidence tokens and 4,096 input tokens, produces at most 384 tokens, and uses temperature zero and seed 42. All four systems answer the same 40 questions, yielding 160 saved attempts. The balanced set contains ten questions of each type: single-fact, multi-hop, corpus-global, and fuzzy.
+
+\paragraph{Measures and grading.} Correctness for question $q$ is the fraction of its atomic reference facts marked satisfied; the main statistic is the macro mean over questions. Fully correct means that every fact is satisfied. Supporting-document coverage is the fraction of applicable gold document IDs in the final packed evidence; it is not a fact-entailment score. Two corpus-global questions have no applicable document coverage and are excluded from coverage means only.
+
+Two team members independently graded 24 baseline-development answers comprising 68 facts, then resolved disagreements. Two local LLM judges were compared with this adjudicated reference: Qwen 7B had overall $\kappa=0.555$ and Gemma 12B had $\kappa=0.763$. Gemma was selected as the final automated adjudicator and supplied binary labels for all 1,296 evaluation fact rows. Its type-specific calibration was single-fact $\kappa=1.000$ ($n=10$), fuzzy $\kappa=0.864$ ($n=24$), and multi-hop $\kappa=0.594$ ($n=34$); corpus-global had no development calibration cases. The original type-level threshold was $\kappa\ge0.6$. Thus using Gemma for multi-hop and corpus-global is a recorded team exception.
+
+We report 95\% percentile bootstrap intervals from 10,000 deterministic question-level resamples. Paired contrasts resample within-question differences. Answers reaching the output cap remain saved and scored rather than being silently rerun or discarded.
 
 \section{Results}
-Table~\ref{tab:main} reports the 200-question main comparison. BM25 has the highest observed manually annotated correctness. Its paired advantage over vector is 7.4 percentage points (95\% CI 2.4--12.5). Vector exceeds graph-local by 10.9 points (5.5--16.3). These estimates do not establish a universal ranking across corpora, models, or question distributions.
+All 160 attempts completed successfully. Table~\ref{tab:overall} shows the primary paired comparison. BM25 has the largest observed Gemma-adjudicated correctness and coverage. Graph-global has the smallest context and observed end-to-end time, but the lowest correctness. Query time includes retrieval, packing, and generation and is not isolated retrieval latency.
 
 \begin{table}[t]
 \centering
-\caption{Main results. Correctness and fact coverage use manual annotation; CIs are 95\% question-bootstrap intervals. Document coverage applies to 189 eligible questions.}
-\label{tab:main}
+\caption{Overall paired results. Correctness is Gemma 12B automated fact correctness. Coverage has 38 applicable questions.}
+\label{tab:overall}
 \small
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-System & Correctness & Fully correct & Doc. coverage & Fact coverage\\
+System & Correctness [95\% CI] & Full & Coverage & Tokens & Seconds & Caps\\
 \midrule
-BM25 & 44.6 [39.7,49.7] & 17.1 & 79.2 & 56.4\\
-Vector & 37.7 [32.7,42.8] & 14.6 & 66.6 & 41.7\\
-Graph-local & 26.8 [22.4,31.4] & 6.5 & 47.9 & 26.9\\
-Graph-global & 21.6 [17.7,25.7] & 4.5 & 66.1 & 11.4\\
+BM25 & 0.517 [0.408, 0.629] & 0.200 & 0.829 & 2296 & 2.908 & 5\\
+Vector & 0.414 [0.304, 0.528] & 0.125 & 0.708 & 2346 & 2.603 & 3\\
+Graph-local & 0.364 [0.259, 0.474] & 0.100 & 0.552 & 2384 & 2.051 & 4\\
+Graph-global & 0.220 [0.135, 0.313] & 0.050 & 0.742 & 1807 & 1.607 & 2\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-BM25 leads the observed means for single-fact (55.9\%), multi-hop (34.3\%) and fuzzy (46.0\%) questions. BM25 and vector both score 42.2\% for corpus-global questions; graph-local scores 29.3\% and graph-global 28.9\%. The previously inspected original 40 have stronger results than the additional 160 (for example, BM25 52.9\% versus 42.6\%), so the split is essential rather than a cosmetic detail. Graph-global's 66.1\% document coverage but 11.4\% context-fact coverage illustrates that document provenance cannot substitute for supporting evidence.
+\begin{table}[t]
+\centering
+\caption{Mean Gemma-adjudicated correctness by question type. Each cell aggregates ten paired questions.}
+\label{tab:types}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Type & BM25 & Vector & Graph-local & Graph-global\\
+\midrule
+Single-fact & 0.642 & 0.392 & 0.267 & 0.067\\
+Multi-hop & 0.398 & 0.353 & 0.320 & 0.031\\
+Corpus-global & 0.384 & 0.415 & 0.439 & 0.388\\
+Fuzzy & 0.646 & 0.497 & 0.430 & 0.395\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-At $k=3$ or $k=5$, lower retrieval depth never improves observed correctness. Only graph-global $k=3$ has a displayed paired interval excluding zero ($-6.8$ points, $[-11.2,-3.0]$); the other small original-40 ablation intervals include zero. Fresh warm serial timings record mean end-to-end seconds of 1.048 (BM25), 0.995 (vector), 1.456 (graph-local), and 1.051 (graph-global). These combine retrieval, packing and generation; vector's retrieval time includes amortized batch query encoding. They are descriptive rather than controlled architecture-speed comparisons.
+According to Table~\ref{tab:types}, BM25 leads the observed single-fact, multi-hop, and fuzzy means. Graph-local has the highest corpus-global mean, 0.439, but its paired difference from BM25 is $+0.056$ with 95\% CI $[-0.070,0.175]$; the ten-question slice does not resolve an advantage. The main graph-local-minus-BM25 difference is $-0.153$ [$-0.256,-0.061$]. Graph-local-minus-vector is $-0.050$ [$-0.157,0.060$], so this sample does not resolve graph-local versus vector overall.
 
 \section{Discussion}
-The graph does not provide an aggregate advantage under this particular design. Sparse structure, alias resolution, community summaries and bounded context packing are plausible contributing mechanisms, but the experiment does not identify causes. The graph is structurally traceable, not semantically guaranteed: source-span validation records where entities and relations came from, but it does not prove that every extracted relation or summary claim is semantically correct.
+The four-type analysis rejects a simple architecture story. BM25 is strongest on direct, multi-hop, and fuzzy questions in this fixed sample. Graph-local's relative corpus-global result is consistent with the motivation for linked evidence, but is not sufficient to justify a routing policy: its paired interval includes zero. Graph-global's document coverage (0.742) exceeds graph-local's (0.552), yet its correctness is lower, showing that source-ID provenance cannot stand in for answer support.
 
-Manual annotation makes the reported correctness estimates directly reviewable, but it does not remove all uncertainty. The intervals quantify only question-to-question variation in this frozen set; they do not estimate sensitivity to another corpus sample, another generator seed, or another graph extraction run. The original 40 questions were inspected before the remaining 160, which is why the two populations are reported separately.
+The evaluation also separates effectiveness from operational observations. Graph-global uses shorter packed contexts and has the smallest observed query time, but timing combines generation length, packing, and retrieval. Graph extraction, vector construction, and query execution were not measured under a controlled common hardware/warm-state protocol, so the seconds in Table~\ref{tab:overall} are descriptive rather than speedup claims.
 
-The graph was reused rather than rebuilt, while missing BM25/vector binaries were rebuilt. Timing also depends on fixed system order, cache state and the shared answer model. Gold-conditioned corpus construction, one answer-model seed, an inspected original subset, and unavailable historical graph-build cost further constrain external validity. We retain failures and caps in the measurements rather than silently converting them into favorable scores.
+The limitation is annotation validity. The selected Gemma model has stronger overall agreement with the adjudicated human development reference than Qwen, which motivates its choice. However, the proposal's type-specific rule is not met for multi-hop and cannot be assessed for corpus-global. The corpus-conditioned selection, small ten-question type slices, one answer-model seed, and lack of a controlled preprocessing comparison further limit generalization.
 
 \section{Conclusion}
-On this frozen, question-conditioned corpus and single shared generator, BM25 has the highest observed manually annotated fact correctness; vector is second; neither graph retriever wins an aggregate comparison. Higher document coverage does not guarantee fact support or answer correctness. The completed work supplies an auditable, paired experiment. Future work should use an unconditioned corpus, matched-hardware preprocessing measurements, and preregistered routing tests before claiming a general GraphRAG advantage.
+This completed paired evaluation compares four retrievers across the four question types required by the project design. Under the selected Gemma 12B automated adjudicator, BM25 achieved the highest observed Gemma-adjudicated fact correctness on the 40-question evaluation, while graph-global RAG was fastest and graph-local RAG had the strongest graph-system result on corpus-global questions. The conclusion is deliberately conditional: these results characterize a frozen corpus and fixed generator.
+
 
 \newpage
 \begin{thebibliography}{9}
@@ -79,6 +101,6 @@ On this frozen, question-conditioned corpus and single shared generator, BM25 ha
 \bibitem[Robertson and Zaragoza(2009)]{robertson2009bm25} Stephen Robertson and Hugo Zaragoza. \newblock The probabilistic relevance framework: BM25 and beyond. \newblock \emph{Foundations and Trends in Information Retrieval}, 2009.
 \bibitem[Sun et~al.(2026)]{sun2026enterprise} Yuhong Sun et al. \newblock EnterpriseRAG-Bench: A RAG benchmark for company internal knowledge. \newblock \emph{arXiv preprint arXiv:2605.05253}, 2026.
 \bibitem[EnterpriseRAG-Bench(2026)]{enterprisecommit} EnterpriseRAG-Bench. \newblock \href{https://github.com/onyx-dot-app/EnterpriseRAG-Bench/tree/d36685e273713975ee20299bbf1ab64165575b3c}{Pinned repository snapshot}, 2026.
-\bibitem[Xiao et~al.(2023)]{xiao2023bge} Shitao Xiao et al. \newblock C-pack: Packaged resources to advance general Chinese embedding. \newblock \emph{arXiv preprint arXiv:2309.07597}, 2023.
+\bibitem[Xiao et~al.(2023)]{xiao2023bge} Shitao Xiao et al. \newblock BGE embedding model. \newblock \emph{arXiv preprint arXiv:2309.07597}, 2023.
 \end{thebibliography}
 \end{document}
